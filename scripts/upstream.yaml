@@ -26,12 +26,33 @@ global_exclude:
   - azureedge.net
   - cloudfront.net
   - akamaihd.net
+  - algolia.net
+  - api.statsig.com
+  - client-api.arkoselabs.com
+  - events.statsigapi.net
+  - featuregates.org
+  - host.livekit.cloud
+  - turn.livekit.cloud
+  - identrust.com
+  - launchdarkly.com
+  - observeit.net
+  - segment.io
+  - sift.com
+  - siftscience.com
 
 rulesets:
   openai:
     output: mihomo/rules/openai.list
     target: OpenAI
     mode: merge
+    # 共用云商 ASN 不能代表 OpenAI，保留上游的两条独立 TURN 主机 /32。
+    exclude_types: [IP-ASN]
+    exclude_rules:
+      - DOMAIN,browser-intake-datadoghq.com
+      - DOMAIN,static.cloudflareinsights.com
+      - DOMAIN,client-api.arkoselabs.com
+      - DOMAIN,events.statsigapi.net
+      - DOMAIN,featuregates.org
     sources:
       - name: MetaCubeX geosite openai
         url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list
@@ -44,6 +65,10 @@ rulesets:
     output: mihomo/rules/claude.list
     target: Claude
     mode: merge
+    exclude_rules:
+      - DOMAIN,browser-intake-us5-datadoghq.com
+      - DOMAIN,http-intake.logs.us5.datadoghq.com
+      - DOMAIN,cdn.usefathom.com
     sources:
       - name: MetaCubeX geosite anthropic
         url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.list
@@ -98,11 +123,15 @@ rulesets:
       - gemini.google.com
       - meta.ai
       - muse.ai
+      - anthropic-cdn.com
+      - sora.com
 
   cloudflare:
     output: mihomo/rules/cloudflare.list
     target: Cloudflare
     mode: merge
+    # CDN 网段承载第三方网站，仅按 Cloudflare 产品域名分流。
+    exclude_types: [IP-CIDR, IP-CIDR6, IP-ASN]
     sources:
       - name: MetaCubeX geosite cloudflare
         url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cloudflare.list
@@ -116,15 +145,9 @@ rulesets:
     target: 开发工具
     mode: merge
     sources:
-      - name: MetaCubeX geosite github
-        url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.list
-        format: geosite
       - name: MetaCubeX geosite docker
         url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/docker.list
         format: geosite
-      - name: blackmatrix7 GitHub
-        url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/GitHub/GitHub.list
-        format: classical
 
   games:
     output: mihomo/rules/games.list
@@ -140,7 +163,7 @@ rulesets:
 
   crypto:
     output: mihomo/rules/crypto.list
-    target: 交易所-自动
+    target: 交易所
     mode: merge
     sources:
       - name: MetaCubeX geosite binance
@@ -155,7 +178,7 @@ rulesets:
   daily:       {output: mihomo/rules/daily.list,       target: 日常代理,     mode: manual}
   us_priority: {output: mihomo/rules/us_priority.list, target: 美国优先,     mode: manual}
   reject:      {output: mihomo/rules/reject.list,      target: REJECT,       mode: manual}
-  finance_us:  {output: mihomo/rules/finance_us.list,  target: 美区金融-自动, mode: manual}
-  finance_hk:  {output: mihomo/rules/finance_hk.list,  target: 香港节点,     mode: manual}
-  jp_extra:    {output: mihomo/rules/jp_extra.list,    target: 自建-日本,    mode: manual}
-  sg_extra:    {output: mihomo/rules/sg_extra.list,    target: 自建-新加坡,  mode: manual}
+  finance_us:  {output: mihomo/rules/finance_us.list,  target: 美国优先,     mode: manual}
+  finance_hk:  {output: mihomo/rules/finance_hk.list,  target: 机场-香港优选,     mode: manual}
+  jp_extra:    {output: mihomo/rules/jp_extra.list,    target: 自建-日本专线,    mode: manual}
+  sg_extra:    {output: mihomo/rules/sg_extra.list,    target: 自建新加坡,  mode: manual}

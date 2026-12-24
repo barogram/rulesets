@@ -1,4 +1,4 @@
-# crypto（目标策略组：交易所-自动）
+# crypto（目标策略组：交易所）
 # 自动生成：scripts/merge_upstream.py 合并上游 + mihomo/rules-extra/crypto.list，勿直接编辑
 # 上游：MetaCubeX geosite binance (45)；blackmatrix7 Binance (12)
 

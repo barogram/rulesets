@@ -1,13 +1,10 @@
 # claude（目标策略组：Claude）
 # 自动生成：scripts/merge_upstream.py 合并上游 + mihomo/rules-extra/claude.list，勿直接编辑
-# 上游：MetaCubeX geosite anthropic (21)；blackmatrix7 Claude (3)；kenzok8 Claude (29)
+# 上游：MetaCubeX geosite anthropic (20)；blackmatrix7 Claude (2)；kenzok8 Claude (26)
 
 DOMAIN,anthropic-com.ghost.io
 DOMAIN,anthropic.auth0.com
 DOMAIN,anthropic.com.cdn.cloudflare.net
-DOMAIN,browser-intake-us5-datadoghq.com
-DOMAIN,cdn.usefathom.com
-DOMAIN,http-intake.logs.us5.datadoghq.com
 DOMAIN,o1158394.ingest.us.sentry.io
 DOMAIN,servd-anthropic-website.b-cdn.net
 DOMAIN-SUFFIX,ant.dev
@@ -29,8 +26,6 @@ DOMAIN-SUFFIX,claudemcpcontent.com
 DOMAIN-SUFFIX,claudepages.dev
 DOMAIN-SUFFIX,claudestudio.com
 DOMAIN-SUFFIX,claudeusercontent.com
-DOMAIN-SUFFIX,sift.com
-DOMAIN-SUFFIX,siftscience.com
 IP-CIDR,153.61.224.0/22,no-resolve
 IP-CIDR,160.79.104.0/23,no-resolve
 IP-CIDR6,2607:6bc0::/48,no-resolve

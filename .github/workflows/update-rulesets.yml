@@ -1,44 +1,67 @@
 name: Update rulesets from upstream
 
-# 每天北京时间 05:20 执行（UTC 21:20），避开白天使用高峰与 Action 繁忙时段。
-# 也可在 Actions 页面手动触发（workflow_dispatch）。
 on:
   schedule:
     - cron: "20 21 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/**, mihomo/**, .github/workflows/update-rulesets.yml]
+  pull_request:
+    paths: [scripts/**, mihomo/**, .github/workflows/update-rulesets.yml]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: update-rulesets
+  group: rulesets-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python3 -m pip install -r scripts/requirements.txt
+      - name: Test parsers, preservation and committed artifacts
+        run: python3 -B -m unittest discover -s scripts -p 'test_*.py' -v
+
   merge:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    needs: validate
+    permissions:
+      contents: write
+    concurrency:
+      group: update-rulesets
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-
       - name: Install dependencies
-        run: pip install pyyaml
-
+        run: python3 -m pip install -r scripts/requirements.txt
       - name: Merge upstream rulesets
-        run: python3 scripts/merge_upstream.py
-
+        run: python3 -B scripts/merge_upstream.py
+      - name: Validate generated artifacts
+        run: python3 -B -m unittest discover -s scripts -p 'test_*.py' -v
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add mihomo/rules/
+          git add -- 'mihomo/rules/*.list'
           if git diff --cached --quiet; then
             echo "No ruleset changes."
           else
             git commit -m "chore(rulesets): daily upstream merge $(date -u +%F)"
-            git push
+            git push origin HEAD:main
           fi

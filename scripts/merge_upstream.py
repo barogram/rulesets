@@ -1,86 +1,107 @@
 #!/usr/bin/env python3
-"""Merge upstream rule sources + local extras into mihomo/rules/*.list.
+"""Merge public sources and local extras while preserving failed rulesets."""
+import argparse
+import ipaddress
+import os
+import pathlib
+import re
+import sys
+import tempfile
+import time
+import urllib.request
 
-Config: scripts/upstream.yaml. Extras: mihomo/rules-extra/<name>.list
-(rules upstream does not cover; preserved verbatim through merges).
-Safety: a failed source or a wild count swing aborts that ruleset and
-keeps the previous file. Files are only rewritten when rules change.
-Usage: merge_upstream.py [--dry-run] [--only name ...]
-"""
-import argparse, pathlib, sys, urllib.request
-
-try:
-    import yaml
-except ImportError:
-    sys.exit("PyYAML required: pip install pyyaml")
+import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "scripts/upstream.yaml"
 EXTRAS_DIR = ROOT / "mihomo/rules-extra"
-UA = {"User-Agent": "barogram-rulesets-updater/1.0"}
+UA = {"User-Agent": "barogram-rulesets-updater/1.1"}
 DOMAIN_TYPES = {"DOMAIN", "DOMAIN-SUFFIX"}
-KEEP_TYPES = DOMAIN_TYPES | {"IP-CIDR", "IP-CIDR6", "IP-ASN", "DOMAIN-REGEX", "AND"}
+KEEP_TYPES = DOMAIN_TYPES | {"IP-CIDR", "IP-CIDR6", "IP-ASN"}
+DROP_TYPES = {"DOMAIN-KEYWORD", "DOMAIN-REGEX", "AND", "OR", "NOT"}
+DOMAIN_PATTERN = re.compile(r"(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\Z")
 
 
 def fetch(url):
-    """Fetch with retry; raw.githubusercontent.com falls back to jsDelivr mirror."""
-    import time
+    """Retry transport errors. Mirror fallback has the same owner, repo and ref."""
     urls = [url]
     if url.startswith("https://raw.githubusercontent.com/"):
-        rest = url[len("https://raw.githubusercontent.com/"):]
-        owner, repo, branch, path = rest.split("/", 3)
+        owner, repo, branch, path = url.removeprefix("https://raw.githubusercontent.com/").split("/", 3)
         urls.append(f"https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}/{path}")
     last = None
     for attempt in range(3):
-        for u in urls:
+        for candidate in urls:
             try:
-                req = urllib.request.Request(u, headers=UA)
-                with urllib.request.urlopen(req, timeout=30) as r:
-                    return r.read().decode("utf-8", "replace")
-            except Exception as e:
-                last = e
-        time.sleep(2 * (attempt + 1))
+                with urllib.request.urlopen(urllib.request.Request(candidate, headers=UA), timeout=30) as response:
+                    body = response.read(5_000_001)
+                if len(body) > 5_000_000:
+                    raise ValueError("source exceeds 5 MB")
+                return body.decode("utf-8-sig")
+            except (OSError, UnicodeError, ValueError) as error:
+                last = error
+        if attempt < 2:
+            time.sleep(2 * (attempt + 1))
     raise last
+
+
+def domain(value):
+    value = value.lower().rstrip(".")
+    if not DOMAIN_PATTERN.fullmatch(value):
+        raise ValueError(f"invalid domain {value!r}")
+    try:
+        ipaddress.ip_address(value)
+    except ValueError:
+        return value
+    raise ValueError("IP address used as a domain")
+
+
+def lines(text):
+    for line in text.splitlines():
+        line = line.strip()
+        if line and not line.startswith(("#", "//")):
+            yield line
 
 
 def parse_geosite(text):
     rules = []
-    for line in text.splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
-            continue
+    for line in lines(text):
         if line.startswith("+."):
-            rules.append(f"DOMAIN-SUFFIX,{line[2:].lower()}")
-        elif ":" in line:  # keyword:/regexp:/full: handled below, others skipped
-            kind, _, val = line.partition(":")
+            rules.append("DOMAIN-SUFFIX," + domain(line[2:]))
+        elif ":" in line:
+            kind, _, value = line.partition(":")
             if kind == "full":
-                rules.append(f"DOMAIN,{val.lower()}")
-            # keyword/regexp intentionally dropped: too broad for vendor groups
+                rules.append("DOMAIN," + domain(value))
+            elif kind not in {"keyword", "regexp"}:
+                raise ValueError(f"unknown geosite entry {line!r}")
         else:
-            rules.append(f"DOMAIN,{line.lower()}")
+            rules.append("DOMAIN," + domain(line))
     return rules
 
 
 def parse_classical(text):
     rules = []
-    for line in text.splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
+    for line in lines(text):
+        parts = [part.strip() for part in line.split(",")]
+        kind = parts[0]
+        if kind in DROP_TYPES:
             continue
-        parts = line.split(",")
-        if parts[0] not in KEEP_TYPES:
-            continue  # drops DOMAIN-KEYWORD etc.
-        if parts[0] in DOMAIN_TYPES:
-            if len(parts) < 2 or "." not in parts[1]:
-                continue
-            rules.append(f"{parts[0]},{parts[1].lower()}")
-        elif parts[0] == "AND":
-            rules.append(line.rsplit(",", 1)[0] if parts[-1] not in ("no-resolve",) else line)
-        else:  # IP rules, keep no-resolve
-            body = ",".join(parts[:2])
-            if "no-resolve" in parts:
-                body += ",no-resolve"
-            rules.append(body)
+        if kind not in KEEP_TYPES or len(parts) < 2:
+            raise ValueError(f"invalid classical entry {line!r}")
+        if kind in DOMAIN_TYPES:
+            value = domain(parts[1])
+        elif kind in {"IP-CIDR", "IP-CIDR6"}:
+            network = ipaddress.ip_network(parts[1], strict=False)
+            if network.version != (4 if kind == "IP-CIDR" else 6):
+                raise ValueError(f"IP family mismatch {line!r}")
+            value = str(network)
+        else:
+            if not parts[1].isdigit() or not 1 <= int(parts[1]) <= 4294967295:
+                raise ValueError(f"invalid ASN {line!r}")
+            value = str(int(parts[1]))
+        rule = kind + "," + value
+        if kind not in DOMAIN_TYPES and "no-resolve" in parts[2:]:
+            rule += ",no-resolve"
+        rules.append(rule)
     return rules
 
 
@@ -88,101 +109,132 @@ PARSERS = {"geosite": parse_geosite, "classical": parse_classical}
 
 
 def rule_domain(rule):
-    p = rule.split(",")
-    return p[1].lower() if p[0] in DOMAIN_TYPES and len(p) > 1 else None
+    parts = rule.split(",")
+    return parts[1] if parts[0] in DOMAIN_TYPES else None
 
 
 def excluded(rule, excludes):
-    dom = rule_domain(rule)
-    if not dom:
-        return False
-    # only broad suffix rules are excluded; precise DOMAIN under them is allowed
-    if not rule.startswith("DOMAIN-SUFFIX,"):
-        return False
-    return any(dom == e or dom.endswith("." + e) for e in excludes)
+    value = rule_domain(rule)
+    return bool(value and rule.startswith("DOMAIN-SUFFIX,") and
+                any(value == item or value.endswith("." + item) for item in excludes))
 
 
 def dedupe(rules):
-    """Drop exact dupes and domain rules subsumed by a broader DOMAIN-SUFFIX."""
-    suffixes = {rule_domain(r) for r in rules if r.startswith("DOMAIN-SUFFIX,")}
-    out = []
-    for r in rules:
-        dom = rule_domain(r)
-        if dom:
-            parts = dom.split(".")
-            parents = {".".join(parts[k:]) for k in range(1, len(parts))}
-            if parents & suffixes:
+    suffixes = {rule_domain(rule) for rule in rules if rule.startswith("DOMAIN-SUFFIX,")}
+    result = []
+    for rule in rules:
+        value = rule_domain(rule)
+        if value:
+            parts = value.split(".")
+            if any(".".join(parts[index:]) in suffixes for index in range(1, len(parts))):
                 continue
-            if r.startswith("DOMAIN,") and dom in suffixes:
+            if rule.startswith("DOMAIN,") and value in suffixes:
                 continue
-        out.append(r)
-    order = {"DOMAIN": 0, "DOMAIN-SUFFIX": 1, "DOMAIN-REGEX": 2,
-              "IP-CIDR": 3, "IP-CIDR6": 4, "IP-ASN": 5, "AND": 6}
-    return sorted(set(out), key=lambda r: (order.get(r.split(",")[0], 9), r))
+        result.append(rule)
+    order = {"DOMAIN": 0, "DOMAIN-SUFFIX": 1, "IP-CIDR": 3, "IP-CIDR6": 4, "IP-ASN": 5}
+    return sorted(set(result), key=lambda rule: (order.get(rule.split(",")[0], 9), rule))
 
 
 def read_rules(path):
-    if not path.exists():
-        return []
-    return [l.strip() for l in path.read_text().splitlines()
-            if l.strip() and not l.strip().startswith("#")]
+    return list(lines(path.read_text())) if path.exists() else []
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--only", nargs="*", default=None)
-    args = ap.parse_args()
+def merge(name, spec, global_exclude, fetcher=None):
+    fetcher = fetch if fetcher is None else fetcher
+    excludes = global_exclude + spec.get("exclude", [])
+    excluded_rules = set(spec.get("exclude_rules", []))
+    excluded_types = set(spec.get("exclude_types", []))
 
-    cfg = yaml.safe_load(CONFIG.read_text())
-    global_exclude = [e.lower() for e in cfg.get("global_exclude", [])]
+    def allowed(rule):
+        return (not excluded(rule, excludes) and rule not in excluded_rules and
+                rule.split(",")[0] not in excluded_types)
+
+    merged, notes = [], []
+    if not spec.get("sources"):
+        raise ValueError("merge ruleset has no sources")
+    for source in spec["sources"]:
+        parsed = PARSERS[source["format"]](fetcher(source["url"]))
+        if not parsed:
+            raise ValueError(f"{source['name']}: empty source")
+        include = source.get("include_suffixes")
+        if include:
+            parsed = [rule for rule in parsed if rule_domain(rule) and
+                      any(rule_domain(rule) == suffix or rule_domain(rule).endswith("." + suffix)
+                          for suffix in include)]
+            if not parsed:
+                raise ValueError(f"{source['name']}: include filter matched no rules")
+        kept = [rule for rule in parsed if allowed(rule)]
+        merged.extend(kept)
+        notes.append(f"{source['name']} ({len(kept)})")
+        if len(kept) != len(parsed):
+            print(f"{name}: {source['name']} filtered {len(parsed) - len(kept)} upstream rules")
+    extra_path = EXTRAS_DIR / f"{name}.list"
+    extras = parse_classical(extra_path.read_text()) if extra_path.exists() else []
+    kept_extras = [rule for rule in extras if allowed(rule)]
+    result = dedupe(merged + kept_extras)
+    if not result:
+        raise ValueError("no rules remain after filtering")
+    if len(extras) != len(kept_extras):
+        print(f"{name}: filtered {len(extras) - len(kept_extras)} local rules")
+    return result, notes, len(kept_extras)
+
+
+def render(name, spec, rules, notes):
+    header = [f"# {name}（目标策略组：{spec['target']}）",
+              "# 自动生成：scripts/merge_upstream.py 合并上游 + mihomo/rules-extra/"
+              f"{name}.list，勿直接编辑", "# 上游：" + "；".join(notes), ""]
+    return "\n".join(header + rules) + "\n"
+
+
+def write_atomic(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary = tempfile.mkstemp(prefix="." + path.name, dir=path.parent)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as stream:
+            stream.write(text)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.chmod(temporary, path.stat().st_mode & 0o777 if path.exists() else 0o644)
+        os.replace(temporary, path)
+    finally:
+        pathlib.Path(temporary).unlink(missing_ok=True)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--only", nargs="+")
+    args = parser.parse_args(argv)
+    config = yaml.safe_load(CONFIG.read_text())
+    specs = config["rulesets"]
+    if args.only and set(args.only) - specs.keys():
+        parser.error("unknown rulesets: " + ", ".join(sorted(set(args.only) - specs.keys())))
     changed, failed = [], []
-
-    for name, spec in cfg["rulesets"].items():
+    for name, spec in specs.items():
         if args.only and name not in args.only:
             continue
         if spec.get("mode") != "merge":
             print(f"{name}: manual, skipped")
             continue
-        out_path = ROOT / spec["output"]
-        old_rules = read_rules(out_path)
-        excludes = global_exclude + [e.lower() for e in spec.get("exclude", [])]
-        merged, source_notes = [], []
+        path = ROOT / spec["output"]
+        previous = path.read_text() if path.exists() else ""
+        old_rules = read_rules(path)
         try:
-            for src in spec["sources"]:
-                parsed = PARSERS[src["format"]](fetch(src["url"]))
-                inc = src.get("include_suffixes")
-                if inc:
-                    parsed = [r for r in parsed
-                              if (rule_domain(r) or "").split(".")[-2:] and
-                              any((rule_domain(r) or "") == s or
-                                  (rule_domain(r) or "").endswith("." + s) for s in inc)]
-                kept = [r for r in parsed if not excluded(r, excludes)]
-                merged += kept
-                source_notes.append(f"{src['name']} ({len(kept)})")
-        except Exception as e:
-            print(f"{name}: SOURCE FAILED ({e}), keeping previous file")
+            rules, notes, extra_count = merge(name, spec, config.get("global_exclude", []))
+            if old_rules and not (0.5 * len(old_rules) <= len(rules) <= max(3 * len(old_rules) + 50, 200)):
+                raise ValueError(f"count swing {len(old_rules)} -> {len(rules)}")
+            candidate = render(name, spec, rules, notes)
+        except (OSError, ValueError, KeyError, UnicodeError) as error:
+            print(f"{name}: FAILED ({error}), keeping previous file")
             failed.append(name)
             continue
-        extras = read_rules(EXTRAS_DIR / f"{name}.list")
-        new_rules = dedupe(merged + extras)
-        if old_rules and not (0.5 * len(old_rules) <= len(new_rules) <= max(3 * len(old_rules) + 50, 200)):
-            print(f"{name}: count swing {len(old_rules)} -> {len(new_rules)}, keeping previous file")
-            failed.append(name)
+        if previous == candidate:
+            print(f"{name}: unchanged ({len(rules)} rules)")
             continue
-        if new_rules == dedupe(old_rules) and "自动生成" in out_path.read_text():
-            print(f"{name}: unchanged ({len(new_rules)} rules)")
-            continue
-        print(f"{name}: {len(old_rules)} -> {len(new_rules)} rules "
-              f"[{' + '.join(source_notes)} + extras ({len(extras)})]")
+        print(f"{name}: {len(old_rules)} -> {len(rules)} rules [{'; '.join(notes)}; extras {extra_count}]")
         changed.append(name)
         if not args.dry_run:
-            header = [f"# {name}（目标策略组：{spec['target']}）",
-                      "# 自动生成：scripts/merge_upstream.py 合并上游 + mihomo/rules-extra/"
-                      f"{name}.list，勿直接编辑",
-                      "# 上游：" + "；".join(source_notes), ""]
-            out_path.write_text("\n".join(header + new_rules) + "\n")
-
+            write_atomic(path, candidate)
     print(f"\nchanged: {changed or 'none'}; failed: {failed or 'none'}")
     return 1 if failed else 0
 

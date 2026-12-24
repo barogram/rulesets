@@ -1,7 +1,6 @@
-DOMAIN-SUFFIX,ghcr.io
-DOMAIN,pkg-containers.githubusercontent.com
 DOMAIN-SUFFIX,npmjs.org
 DOMAIN-SUFFIX,npmjs.com
+DOMAIN-SUFFIX,npm.community
 DOMAIN-SUFFIX,gitlab.com
 DOMAIN-SUFFIX,docker.com
 DOMAIN-SUFFIX,docker.io
@@ -17,3 +16,8 @@ DOMAIN-SUFFIX,vercel.com
 DOMAIN-SUFFIX,jetbrains.com
 DOMAIN-SUFFIX,visualstudio.com
 DOMAIN-SUFFIX,vscode.dev
+# GitHub 主规则未收录的历史下载域名，保留旧版引用的覆盖。
+DOMAIN,github-atom-io-herokuapp-com.freetls.fastly.net
+DOMAIN,github-avatars.oss-cn-hongkong.aliyuncs.com
+DOMAIN-SUFFIX,rawgit.com
+DOMAIN-SUFFIX,rawgithub.com

@@ -49,8 +49,14 @@ rules:
   - RULE-SET,openai_list,OpenAI
 ```
 
-当前主要由 SublinkPro 的 `Bevelic-Clash-AI` 模板引用全部 17 份规则集。
+Mihomo 调试订阅使用全部 17 份规则集。
 规则的**引用顺序在模板里决定**（Mihomo 首条命中），本仓库只负责规则内容本身。
+
+`dev_tools.list` 不再收录 GitHub 主站、API、GHCR、GitHub 用户内容及 Copilot，
+客户端应保留现有 GitHub provider，并将 Copilot 专用规则放在 GitHub 之前。
+Docker、npm、GitLab、语言包管理和 IDE 仍走开发工具。现有 GitHub provider 未覆盖的
+四个历史下载域名保留在开发工具本地补充，Test 可在模板中将它们明确指向 GitHub。
+这项拆分不修改 Surge 手动列表。
 
 ### 规则集一览
 
@@ -64,9 +70,9 @@ rules:
 | `muse.list` | Muse | kenzok8 Muse、MetaCubeX `category-ai-!cn` 的 Meta 子集 |
 | `ai_assistant.list` | 智能助理 | kenzok8 AI（其他 AI 服务） |
 | `cloudflare.list` | Cloudflare | MetaCubeX geosite `cloudflare`、blackmatrix7 Cloudflare |
-| `dev_tools.list` | 开发工具 | MetaCubeX geosite `github`/`docker`、blackmatrix7 GitHub |
+| `dev_tools.list` | 开发工具 | MetaCubeX geosite `docker`，叠加包管理、IDE 等本地补充 |
 | `games.list` | 游戏平台 | MetaCubeX geosite `steam`、blackmatrix7 Steam |
-| `crypto.list` | 交易所-自动 | MetaCubeX geosite `binance`、blackmatrix7 Binance |
+| `crypto.list` | 交易所 | MetaCubeX geosite `binance`、blackmatrix7 Binance |
 
 手动维护（`mode: manual`，个人偏好或私有性质，无合适上游，脚本不碰）：
 
@@ -76,15 +82,15 @@ rules:
 | `daily.list` | 日常代理 | 日常代理补充 |
 | `us_priority.list` | 美国优先 | Google 例外域名、美国生活类、PayPal 等 |
 | `reject.list` | REJECT | QUIC 拒绝（强制 TCP）等 |
-| `finance_us.list` | 美区金融-自动 | 美区银行/支付/券商 |
-| `finance_hk.list` | 香港节点 | 港区银行/券商 |
-| `jp_extra.list` | 自建-日本 | 日本站与 Reddit |
-| `sg_extra.list` | 自建-新加坡 | 新加坡出口金融 |
+| `finance_us.list` | 美国优先 | 美区银行/支付/券商 |
+| `finance_hk.list` | 机场-香港优选 | 港区银行/券商 |
+| `jp_extra.list` | 自建-日本专线 | 日本站与 Reddit |
+| `sg_extra.list` | 自建新加坡 | 新加坡出口金融 |
 
 上游选型原则：积极维护、未归档、格式稳定。MetaCubeX/meta-rules-dat 每日更新，
 是 geosite 数据的事实标准；blackmatrix7/ios_rule_script 按服务分类细致；
 kenzok8/ruleset 对 AI 服务（尤其 Muse、Claude 第三方依赖）覆盖独到。
-每个规则集用 2~3 个上游交叉合并，单一上游停更不会断供。
+主要厂商规则集交叉合并多个来源。开发工具仅合并 Docker 上游和本地补充；GitHub 由客户端现有 GitHub 独立规则集接管，保留 Copilot 专项在 GitHub 前命中。
 
 ### 自动合并机制
 
@@ -93,18 +99,24 @@ kenzok8/ruleset 对 AI 服务（尤其 Muse、Claude 第三方依赖）覆盖独
 - **流程**：`scripts/merge_upstream.py` 读取 `scripts/upstream.yaml`，
   拉取每个上游 → 解析（geosite / classical 两种格式）→ 排除宽泛共享域名 →
   与 `mihomo/rules-extra/<name>.list` 的本地补充合并 → 去重（含后缀包含去重）→
-  排序后生成 `mihomo/rules/<name>.list`。内容无变化时不提交。
+  排序后原子替换 `mihomo/rules/<name>.list`。生成内容无变化时不写入。
 - **安全护栏**：
-  - 任一上游拉取失败，该规则集保留旧文件，不生成残缺版本；
+  - 任一上游拉取失败、返回错误页面、包含非法域名/IP、为空，或指定子集为空，该规则集保留旧文件，任务返回失败，不提交本轮产物；
   - 规则数异常波动（低于旧版 50% 或暴涨）时保留旧文件并在日志报错；
-  - `DOMAIN-KEYWORD` 等宽匹配规则一律丢弃；
+  - `DOMAIN-KEYWORD`、`DOMAIN-REGEX` 和复合规则不从上游引入；手动维护的本地列表不受影响；
   - 全局排除宽泛共享后缀（`auth0.com`、`stripe.com`、`sentry.io`、
     `intercom.io`、`datadoghq.com`、`google.com`、`microsoft.com` 等），
     防止把其他应用的流量误拽进 AI 组；精确子域名可放进 extras 保留，
     如 `anthropic.auth0.com`、`o1158394.ingest.us.sentry.io`。
+  - 本地补充也经过排除过滤。`exclude_rules` 排除明确共享的精确主机，
+    `exclude_types` 排除不适合该服务的地址类规则。Cloudflare 不收整个 CDN 网段，
+    OpenAI 不收整个云商 ASN；保留独立 TURN IPv4 和专属 `chatgpt.livekit.cloud`。
+  - AI 通用列表排除已有厂商专项覆盖的 Anthropic CDN 和 Sora，保留 Copilot 专项。
+  - PR 与 main 推送仅运行只读回归测试。定时和手动构建先通过相同测试，
+    只有生成任务拥有仓库写权限。生成任务串行，推送并发冲突会失败，不强制覆盖。
 - **本地补充**：上游没有但实际存在的域名/IP 写进
   `mihomo/rules-extra/<name>.list`（classical 格式，一行一条），
-  每次合并都会保留。不要直接编辑自动生成的 `mihomo/rules/*.list`，
+  每次合并会保留符合排除规则的补充。不要直接编辑自动生成的 `mihomo/rules/*.list`，
   下次合并会被覆盖。
 
 ### 新增一个规则集
@@ -122,10 +134,11 @@ kenzok8/ruleset 对 AI 服务（尤其 Muse、Claude 第三方依赖）覆盖独
 ### 本地运行
 
 ```bash
-pip install pyyaml
+python3 -m pip install -r scripts/requirements.txt
 python3 scripts/merge_upstream.py --dry-run   # 只看变化不写文件
 python3 scripts/merge_upstream.py             # 实际生成
 python3 scripts/merge_upstream.py --only claude gemini
+python3 -B -m unittest discover -s scripts -p 'test_*.py' -v
 ```
 
 ## Surge 规则集

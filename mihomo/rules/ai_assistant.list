@@ -1,6 +1,6 @@
 # ai_assistant（目标策略组：智能助理）
 # 自动生成：scripts/merge_upstream.py 合并上游 + mihomo/rules-extra/ai_assistant.list，勿直接编辑
-# 上游：kenzok8 AI (26)
+# 上游：kenzok8 AI (20)
 
 DOMAIN,copilot-proxy.githubusercontent.com
 DOMAIN,copilot-telemetry-service.githubusercontent.com
@@ -8,13 +8,12 @@ DOMAIN,copilot-telemetry.githubusercontent.com
 DOMAIN,copilot-workspace.githubnext.com
 DOMAIN,copilot.microsoft.com
 DOMAIN,copilotprodattachments.blob.core.windows.net
+DOMAIN,designer.microsoft.com
 DOMAIN,production-copilot-host-westus.webpubsub.azure.com
-DOMAIN-SUFFIX,anthropic-cdn.com
 DOMAIN-SUFFIX,cerebras.ai
 DOMAIN-SUFFIX,character.ai
 DOMAIN-SUFFIX,characterai.io
 DOMAIN-SUFFIX,cici.com
-DOMAIN-SUFFIX,client-api.arkoselabs.com
 DOMAIN-SUFFIX,codeium.com
 DOMAIN-SUFFIX,cohere.ai
 DOMAIN-SUFFIX,cohere.com
@@ -25,11 +24,8 @@ DOMAIN-SUFFIX,cursor.com
 DOMAIN-SUFFIX,cursor.sh
 DOMAIN-SUFFIX,cursorapi.com
 DOMAIN-SUFFIX,cursorvm.com
-DOMAIN-SUFFIX,designer.microsoft.com
 DOMAIN-SUFFIX,dify.ai
 DOMAIN-SUFFIX,elevenlabsusercontent.com
-DOMAIN-SUFFIX,events.statsigapi.net
-DOMAIN-SUFFIX,featuregates.org
 DOMAIN-SUFFIX,githubcopilot.com
 DOMAIN-SUFFIX,grok.com
 DOMAIN-SUFFIX,grok.x.com
@@ -39,7 +35,6 @@ DOMAIN-SUFFIX,hf.co
 DOMAIN-SUFFIX,hf.space
 DOMAIN-SUFFIX,huggingface.co
 DOMAIN-SUFFIX,huggingface.dev
-DOMAIN-SUFFIX,identrust.com
 DOMAIN-SUFFIX,kimi.ai
 DOMAIN-SUFFIX,klingai.com
 DOMAIN-SUFFIX,midjourney.com
@@ -54,7 +49,6 @@ DOMAIN-SUFFIX,ppl-ai-prod.platform.bing.com
 DOMAIN-SUFFIX,pplx.ai
 DOMAIN-SUFFIX,qwen.ai
 DOMAIN-SUFFIX,replicate.com
-DOMAIN-SUFFIX,sora.com
 DOMAIN-SUFFIX,stability.ai
 DOMAIN-SUFFIX,sydney.bing.com
 DOMAIN-SUFFIX,talkie-ai.com
