@@ -1,0 +1,13 @@
+# 美区金融
+# 维护：barogram/rulesets mihomo/rules/finance_us.list
+
+DOMAIN-SUFFIX,plaid.com
+DOMAIN-SUFFIX,kraken.com
+DOMAIN-SUFFIX,coinbase.com
+DOMAIN-SUFFIX,stripe.com
+DOMAIN-SUFFIX,chase.com
+DOMAIN-SUFFIX,bankofamerica.com
+DOMAIN-SUFFIX,citi.com
+DOMAIN-SUFFIX,americanexpress.com
+DOMAIN-SUFFIX,mercury.com
+DOMAIN-SUFFIX,robinhood.com

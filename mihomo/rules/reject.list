@@ -1,0 +1,23 @@
+# 拒绝（QUIC 强制 TCP 等）
+# 维护：barogram/rulesets mihomo/rules/reject.list
+
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,cloudflare.com))
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,cloudflare.net))
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,chatgpt.com))
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,openai.com))
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,oaistatic.com))
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,oaiusercontent.com))
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,claude.ai))
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,claude.com))
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,anthropic.com))
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,gemini.google.com))
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,muse.ai))
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,meta.ai))
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,perplexity.ai))
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,x.ai))
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,grok.com))
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,cursor.com))
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,reddit.com))
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,redd.it))
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,redditstatic.com))
+AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,redditmedia.com))

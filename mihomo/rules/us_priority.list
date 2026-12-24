@@ -1,0 +1,37 @@
+# 美国优先（Google 例外、美国生活类、PayPal 等）
+# 维护：barogram/rulesets mihomo/rules/us_priority.list
+
+IP-CIDR,8.8.8.8/32,no-resolve
+IP-CIDR,8.8.4.4/32,no-resolve
+IP-CIDR6,2001:4860:4860::8888/128,no-resolve
+IP-CIDR6,2001:4860:4860::8844/128,no-resolve
+DOMAIN,dns.google
+DOMAIN-SUFFIX,googleapis.cn
+DOMAIN,play.google.com
+DOMAIN,play-fe.googleapis.com
+DOMAIN,play.googleapis.com
+DOMAIN,android.apis.google.com
+DOMAIN,clientservices.googleapis.com
+DOMAIN,dl.google.com
+DOMAIN,dl-ssl.google.com
+DOMAIN,redirector.c.play.google.com
+DOMAIN,redirector.gvt1.com
+DOMAIN-SUFFIX,xn--ngstr-lra8j.com
+DOMAIN,voice.google.com
+DOMAIN-SUFFIX,gcr.io
+DOMAIN-SUFFIX,golang.org
+DOMAIN-SUFFIX,pkg.go.dev
+DOMAIN-SUFFIX,elevenlabs.io
+DOMAIN-SUFFIX,elevenlabs.com
+DOMAIN-SUFFIX,airbnb.com
+DOMAIN-SUFFIX,ticketmaster.com
+DOMAIN-SUFFIX,stockx.com
+DOMAIN-SUFFIX,ebay.com
+DOMAIN-SUFFIX,nike.com
+DOMAIN-SUFFIX,paypal.com
+DOMAIN-SUFFIX,paypalobjects.com
+DOMAIN-SUFFIX,paypal.me
+DOMAIN-SUFFIX,braintreepayments.com
+DOMAIN,apple-relay.apple.com
+DOMAIN,apple-relay.fastly-edge.com
+DOMAIN,gspe1-ssl.ls.apple.com

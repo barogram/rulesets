@@ -1,0 +1,11 @@
+# 港区金融
+# 维护：barogram/rulesets mihomo/rules/finance_hk.list
+
+DOMAIN-SUFFIX,hsbc.com.hk
+DOMAIN-SUFFIX,bochk.com
+DOMAIN-SUFFIX,za.group
+DOMAIN-SUFFIX,futuhk.com
+DOMAIN-SUFFIX,futunn.com
+DOMAIN-SUFFIX,itiger.com
+DOMAIN-SUFFIX,tigerbrokers.com.hk
+DOMAIN-SUFFIX,polymarket.com

@@ -1,0 +1,11 @@
+# 日常代理补充
+# 维护：barogram/rulesets mihomo/rules/daily.list
+
+IP-CIDR,1.1.1.1/32,no-resolve
+DOMAIN,gsa.apple.com
+DOMAIN-SUFFIX,push.apple.com
+DOMAIN-SUFFIX,push-apple.com.akadns.net
+DOMAIN-SUFFIX,raksmart.com
+DOMAIN-SUFFIX,v6vps.com
+DOMAIN,subapi.dnscli.top
+DOMAIN-SUFFIX,unsplash.com

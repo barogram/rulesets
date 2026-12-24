@@ -1,0 +1,12 @@
+# 日本站与 Reddit
+# 维护：barogram/rulesets mihomo/rules/jp_extra.list
+
+DOMAIN-SUFFIX,reddit.com
+DOMAIN-SUFFIX,redditstatic.com
+DOMAIN-SUFFIX,redditmedia.com
+DOMAIN-SUFFIX,redd.it
+DOMAIN-SUFFIX,mercari.com
+DOMAIN-SUFFIX,mercari.jp
+DOMAIN-SUFFIX,mercdn.net
+DOMAIN-SUFFIX,auctions.yahoo.co.jp
+DOMAIN-SUFFIX,5ch.net

@@ -1,0 +1,6 @@
+# 新加坡出口金融
+# 维护：barogram/rulesets mihomo/rules/sg_extra.list
+
+DOMAIN-SUFFIX,wise.com
+DOMAIN-SUFFIX,revolut.com
+DOMAIN-SUFFIX,payoneer.com

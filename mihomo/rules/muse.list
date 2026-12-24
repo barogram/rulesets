@@ -1,0 +1,11 @@
+# Muse / Meta AI 精确域名
+# 维护：barogram/rulesets mihomo/rules/muse.list
+
+DOMAIN-SUFFIX,muse.ai
+DOMAIN,hatch-api.meta.ai
+DOMAIN,auth.meta.com
+DOMAIN,meta.graph.meta.com
+DOMAIN-SUFFIX,meta.ai
+DOMAIN-SUFFIX,ai.meta.com
+DOMAIN-SUFFIX,metaaiusercontent.com
+DOMAIN-SUFFIX,metaaivm.com
