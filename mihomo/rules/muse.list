@@ -1,11 +1,11 @@
-# Muse / Meta AI 精确域名
-# 维护：barogram/rulesets mihomo/rules/muse.list
+# muse（目标策略组：Muse）
+# 自动生成：scripts/merge_upstream.py 合并上游 + mihomo/rules-extra/muse.list，勿直接编辑
+# 上游：kenzok8 Muse (5)；MetaCubeX geosite category-ai-!cn (meta 子集) (4)
 
-DOMAIN-SUFFIX,muse.ai
-DOMAIN,hatch-api.meta.ai
 DOMAIN,auth.meta.com
 DOMAIN,meta.graph.meta.com
-DOMAIN-SUFFIX,meta.ai
 DOMAIN-SUFFIX,ai.meta.com
+DOMAIN-SUFFIX,meta.ai
 DOMAIN-SUFFIX,metaaiusercontent.com
 DOMAIN-SUFFIX,metaaivm.com
+DOMAIN-SUFFIX,muse.ai

@@ -1,0 +1,161 @@
+# 上游合并配置：每个规则集一份条目。
+# 新增规则集：在 rulesets 下加一条，填 output / target / sources，
+# 把自己补充的规则放进 mihomo/rules-extra/<name>.list，即可自动融入每日更新。
+# 上游地址变化：只改对应 source 的 url（或 format），不用动脚本。
+#
+# format: geosite  = MetaCubeX 文本版（+.example.com 后缀 / 裸域名精确）
+#         classical = DOMAIN/DOMAIN-SUFFIX/IP-CIDR 等 classical 行（可带目标，会被剥掉）
+# mode:   merge  = 上游 + extras 合并去重生成 output
+#         manual = 纯个人维护，脚本不碰（sources 留空）
+# exclude: 额外排除的域名后缀（宽泛共享域名防误伤，见 global_exclude）
+
+global_exclude:
+  # 宽泛共享服务：整后缀进 AI 组会误拽其他应用流量，只允许精确子域名（放 extras）
+  - auth0.com
+  - stripe.com
+  - sentry.io
+  - intercom.io
+  - intercomcdn.com
+  - datadoghq.com
+  - datadoghq.eu
+  - google.com
+  - googleapis.com
+  - microsoft.com
+  - apple.com
+  - amazonaws.com
+  - azureedge.net
+  - cloudfront.net
+  - akamaihd.net
+
+rulesets:
+  openai:
+    output: mihomo/rules/openai.list
+    target: OpenAI
+    mode: merge
+    sources:
+      - name: MetaCubeX geosite openai
+        url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list
+        format: geosite
+      - name: blackmatrix7 OpenAI
+        url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/OpenAI/OpenAI.list
+        format: classical
+
+  claude:
+    output: mihomo/rules/claude.list
+    target: Claude
+    mode: merge
+    sources:
+      - name: MetaCubeX geosite anthropic
+        url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.list
+        format: geosite
+      - name: blackmatrix7 Claude
+        url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Claude/Claude.list
+        format: classical
+      - name: kenzok8 Claude
+        url: https://raw.githubusercontent.com/kenzok8/ruleset/main/rule/Claude.list
+        format: classical
+
+  gemini:
+    output: mihomo/rules/gemini.list
+    target: Gemini
+    mode: merge
+    sources:
+      - name: MetaCubeX geosite google-gemini
+        url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.list
+        format: geosite
+      - name: blackmatrix7 Gemini
+        url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Gemini/Gemini.list
+        format: classical
+
+  muse:
+    output: mihomo/rules/muse.list
+    target: Muse
+    mode: merge
+    sources:
+      - name: kenzok8 Muse
+        url: https://raw.githubusercontent.com/kenzok8/ruleset/main/rule/Muse.list
+        format: classical
+      - name: MetaCubeX geosite category-ai-!cn (meta 子集)
+        url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.list
+        format: geosite
+        include_suffixes: [meta.ai, muse.ai, metaaiusercontent.com, metaaivm.com]
+
+  ai_assistant:
+    output: mihomo/rules/ai_assistant.list
+    target: 智能助理
+    mode: merge
+    sources:
+      - name: kenzok8 AI
+        url: https://raw.githubusercontent.com/kenzok8/ruleset/main/rule/AI.list
+        format: classical
+    # 厂商专属域名已由 openai/claude/gemini/muse 组在前面命中，这里排除避免重复膨胀
+    exclude:
+      - openai.com
+      - chatgpt.com
+      - anthropic.com
+      - claude.ai
+      - claude.com
+      - gemini.google.com
+      - meta.ai
+      - muse.ai
+
+  cloudflare:
+    output: mihomo/rules/cloudflare.list
+    target: Cloudflare
+    mode: merge
+    sources:
+      - name: MetaCubeX geosite cloudflare
+        url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cloudflare.list
+        format: geosite
+      - name: blackmatrix7 Cloudflare
+        url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Cloudflare/Cloudflare.list
+        format: classical
+
+  dev_tools:
+    output: mihomo/rules/dev_tools.list
+    target: 开发工具
+    mode: merge
+    sources:
+      - name: MetaCubeX geosite github
+        url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.list
+        format: geosite
+      - name: MetaCubeX geosite docker
+        url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/docker.list
+        format: geosite
+      - name: blackmatrix7 GitHub
+        url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/GitHub/GitHub.list
+        format: classical
+
+  games:
+    output: mihomo/rules/games.list
+    target: 游戏平台
+    mode: merge
+    sources:
+      - name: MetaCubeX geosite steam
+        url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.list
+        format: geosite
+      - name: blackmatrix7 Steam
+        url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Steam/Steam.list
+        format: classical
+
+  crypto:
+    output: mihomo/rules/crypto.list
+    target: 交易所-自动
+    mode: merge
+    sources:
+      - name: MetaCubeX geosite binance
+        url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/binance.list
+        format: geosite
+      - name: blackmatrix7 Binance
+        url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Binance/Binance.list
+        format: classical
+
+  # 以下为个人偏好/私有性质，没有合适的上游，纯手动维护，脚本不碰
+  direct:      {output: mihomo/rules/direct.list,      target: DIRECT,       mode: manual}
+  daily:       {output: mihomo/rules/daily.list,       target: 日常代理,     mode: manual}
+  us_priority: {output: mihomo/rules/us_priority.list, target: 美国优先,     mode: manual}
+  reject:      {output: mihomo/rules/reject.list,      target: REJECT,       mode: manual}
+  finance_us:  {output: mihomo/rules/finance_us.list,  target: 美区金融-自动, mode: manual}
+  finance_hk:  {output: mihomo/rules/finance_hk.list,  target: 香港节点,     mode: manual}
+  jp_extra:    {output: mihomo/rules/jp_extra.list,    target: 自建-日本,    mode: manual}
+  sg_extra:    {output: mihomo/rules/sg_extra.list,    target: 自建-新加坡,  mode: manual}

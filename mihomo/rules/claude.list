@@ -1,30 +1,36 @@
-# Claude/Anthropic 精确补充与第三方依赖
-# 维护：barogram/rulesets mihomo/rules/claude.list
+# claude（目标策略组：Claude）
+# 自动生成：scripts/merge_upstream.py 合并上游 + mihomo/rules-extra/claude.list，勿直接编辑
+# 上游：MetaCubeX geosite anthropic (21)；blackmatrix7 Claude (3)；kenzok8 Claude (29)
 
+DOMAIN,anthropic-com.ghost.io
+DOMAIN,anthropic.auth0.com
+DOMAIN,anthropic.com.cdn.cloudflare.net
+DOMAIN,browser-intake-us5-datadoghq.com
+DOMAIN,cdn.usefathom.com
+DOMAIN,http-intake.logs.us5.datadoghq.com
+DOMAIN,o1158394.ingest.us.sentry.io
+DOMAIN,servd-anthropic-website.b-cdn.net
+DOMAIN-SUFFIX,ant.dev
+DOMAIN-SUFFIX,anthropic-cdn.com
 DOMAIN-SUFFIX,anthropic.com
-DOMAIN-SUFFIX,claude.ai
-DOMAIN-SUFFIX,claude.com
-DOMAIN-SUFFIX,claudeusercontent.com
 DOMAIN-SUFFIX,anthropic.team
+DOMAIN-SUFFIX,antspace.dev
+DOMAIN-SUFFIX,chatbotclaude.com
+DOMAIN-SUFFIX,clau.de
+DOMAIN-SUFFIX,claude.ai
 DOMAIN-SUFFIX,claude.app
+DOMAIN-SUFFIX,claude.com
 DOMAIN-SUFFIX,claude.dev
 DOMAIN-SUFFIX,claude.new
 DOMAIN-SUFFIX,claude.site
-DOMAIN-SUFFIX,clau.de
 DOMAIN-SUFFIX,claudeacademy.com
 DOMAIN-SUFFIX,claudemcpclient.com
 DOMAIN-SUFFIX,claudemcpcontent.com
 DOMAIN-SUFFIX,claudepages.dev
 DOMAIN-SUFFIX,claudestudio.com
-DOMAIN-SUFFIX,anthropic-cdn.com
-DOMAIN,servd-anthropic-website.b-cdn.net
-DOMAIN,anthropic.com.cdn.cloudflare.net
-DOMAIN,anthropic.auth0.com
-DOMAIN,anthropic-com.ghost.io
-DOMAIN,browser-intake-us5-datadoghq.com
-DOMAIN,o1158394.ingest.us.sentry.io
+DOMAIN-SUFFIX,claudeusercontent.com
 DOMAIN-SUFFIX,sift.com
 DOMAIN-SUFFIX,siftscience.com
-IP-CIDR,160.79.104.0/23,no-resolve
 IP-CIDR,153.61.224.0/22,no-resolve
+IP-CIDR,160.79.104.0/23,no-resolve
 IP-CIDR6,2607:6bc0::/48,no-resolve

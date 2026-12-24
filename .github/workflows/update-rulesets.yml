@@ -1,0 +1,44 @@
+name: Update rulesets from upstream
+
+# 每天北京时间 05:20 执行（UTC 21:20），避开白天使用高峰与 Action 繁忙时段。
+# 也可在 Actions 页面手动触发（workflow_dispatch）。
+on:
+  schedule:
+    - cron: "20 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-rulesets
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pyyaml
+
+      - name: Merge upstream rulesets
+        run: python3 scripts/merge_upstream.py
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mihomo/rules/
+          if git diff --cached --quiet; then
+            echo "No ruleset changes."
+          else
+            git commit -m "chore(rulesets): daily upstream merge $(date -u +%F)"
+            git push
+          fi

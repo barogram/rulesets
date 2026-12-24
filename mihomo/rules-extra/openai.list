@@ -1,0 +1,10 @@
+DOMAIN,api.openai.com
+DOMAIN-SUFFIX,openai.com
+DOMAIN-SUFFIX,chatgpt.com
+DOMAIN-SUFFIX,oaistatic.com
+DOMAIN-SUFFIX,oaiusercontent.com
+DOMAIN-SUFFIX,sora.com
+DOMAIN-SUFFIX,openaiapi-site.azureedge.net
+DOMAIN,client-api.arkoselabs.com
+DOMAIN,events.statsigapi.net
+DOMAIN,featuregates.org
