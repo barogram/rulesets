@@ -4,9 +4,11 @@
 
 DOMAIN,docker-images-prod.6aa30f8b08e16409b46e0173d6de2f56.r2.cloudflarestorage.com
 DOMAIN,docker-pinata-support.s3.amazonaws.com
-DOMAIN,github-atom-io-herokuapp-com.freetls.fastly.net
-DOMAIN,github-avatars.oss-cn-hongkong.aliyuncs.com
 DOMAIN-SUFFIX,brew.sh
+DOMAIN-SUFFIX,cdn-lfs-eu-1.huggingface.co
+DOMAIN-SUFFIX,cdn-lfs-us-1.huggingface.co
+DOMAIN-SUFFIX,cdn-lfs.hf.co
+DOMAIN-SUFFIX,cdn-lfs.huggingface.co
 DOMAIN-SUFFIX,compose-spec.io
 DOMAIN-SUFFIX,crates.io
 DOMAIN-SUFFIX,docker.com
@@ -20,11 +22,10 @@ DOMAIN-SUFFIX,npmjs.org
 DOMAIN-SUFFIX,pypi.org
 DOMAIN-SUFFIX,pythonhosted.org
 DOMAIN-SUFFIX,quay.io
-DOMAIN-SUFFIX,rawgit.com
-DOMAIN-SUFFIX,rawgithub.com
 DOMAIN-SUFFIX,rust-lang.org
 DOMAIN-SUFFIX,stackexchange.com
 DOMAIN-SUFFIX,stackoverflow.com
 DOMAIN-SUFFIX,vercel.com
 DOMAIN-SUFFIX,visualstudio.com
 DOMAIN-SUFFIX,vscode.dev
+DOMAIN-SUFFIX,xethub.hf.co

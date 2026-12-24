@@ -1,0 +1,5 @@
+# 旧版下载地址和头像服务
+DOMAIN,github-atom-io-herokuapp-com.freetls.fastly.net
+DOMAIN,github-avatars.oss-cn-hongkong.aliyuncs.com
+DOMAIN-SUFFIX,rawgit.com
+DOMAIN-SUFFIX,rawgithub.com

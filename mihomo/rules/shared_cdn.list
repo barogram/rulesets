@@ -1,0 +1,8 @@
+# 共享托管和分发域名。Docker 镜像等专用主机优先。
+DOMAIN-SUFFIX,cloudflarestorage.com
+DOMAIN-SUFFIX,cloudflarestoragegw.com
+DOMAIN-SUFFIX,r2.dev
+DOMAIN-SUFFIX,cloudflarestream.com
+DOMAIN-SUFFIX,videodelivery.net
+DOMAIN-SUFFIX,pages.dev
+DOMAIN-SUFFIX,workers.dev

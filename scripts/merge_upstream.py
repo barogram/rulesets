@@ -141,12 +141,19 @@ def read_rules(path):
 
 def merge(name, spec, global_exclude, fetcher=None):
     fetcher = fetch if fetcher is None else fetcher
-    excludes = global_exclude + spec.get("exclude", [])
+    excludes = spec.get("exclude", [])
+    # Use a per-list exception only for explicitly reviewed children, never a shared root.
+    allowed_suffixes = {domain(s) for s in spec.get("allow_suffixes", [])}
+    if any(not any(s.endswith("." + root) for root in global_exclude)
+           or s in global_exclude or s in excludes for s in allowed_suffixes):
+        raise ValueError("suffix exception must be a child of an excluded root")
     excluded_rules = set(spec.get("exclude_rules", []))
     excluded_types = set(spec.get("exclude_types", []))
 
     def allowed(rule):
-        return (not excluded(rule, excludes) and rule not in excluded_rules and
+        return (rule not in excluded_rules and
+                not excluded(rule, excludes) and
+                (not excluded(rule, global_exclude) or rule_domain(rule) in allowed_suffixes) and
                 rule.split(",")[0] not in excluded_types)
 
     merged, notes = [], []

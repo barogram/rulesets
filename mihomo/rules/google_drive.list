@@ -1,0 +1,12 @@
+# Google Drive 和在线文档
+DOMAIN-SUFFIX,drive.google.com
+DOMAIN-SUFFIX,drive.usercontent.google.com
+DOMAIN-SUFFIX,drive.googleusercontent.com
+DOMAIN-SUFFIX,drive.googleapis.com
+DOMAIN-SUFFIX,drivefrontend-pa.clients6.google.com
+DOMAIN-SUFFIX,drive-thirdparty.googleusercontent.com
+DOMAIN-SUFFIX,googledrive.com
+DOMAIN-SUFFIX,docs.google.com
+DOMAIN-SUFFIX,docs.googleusercontent.com
+DOMAIN-SUFFIX,sheets.google.com
+DOMAIN-SUFFIX,slides.google.com

@@ -16,8 +16,9 @@ DOMAIN-SUFFIX,vercel.com
 DOMAIN-SUFFIX,jetbrains.com
 DOMAIN-SUFFIX,visualstudio.com
 DOMAIN-SUFFIX,vscode.dev
-# GitHub 主规则未收录的历史下载域名，保留旧版引用的覆盖。
-DOMAIN,github-atom-io-herokuapp-com.freetls.fastly.net
-DOMAIN,github-avatars.oss-cn-hongkong.aliyuncs.com
-DOMAIN-SUFFIX,rawgit.com
-DOMAIN-SUFFIX,rawgithub.com
+# 模型下载先于通用 AI 站点匹配。
+DOMAIN-SUFFIX,xethub.hf.co
+DOMAIN-SUFFIX,cdn-lfs.hf.co
+DOMAIN-SUFFIX,cdn-lfs.huggingface.co
+DOMAIN-SUFFIX,cdn-lfs-us-1.huggingface.co
+DOMAIN-SUFFIX,cdn-lfs-eu-1.huggingface.co

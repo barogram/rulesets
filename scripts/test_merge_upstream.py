@@ -1,6 +1,7 @@
 import contextlib
 import io
 import pathlib
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -139,7 +140,84 @@ class PreservationTests(unittest.TestCase):
         self.assertEqual(list(self.root.glob('.rules.list*')), [])
 
 
+class ScopeTests(unittest.TestCase):
+    def test_suffix_exception_is_exact_and_cannot_override_local_exclusions(self):
+        spec = {'sources':[{'name':'demo', 'format':'geosite', 'url':'test'}],
+                'allow_suffixes':['ai.vendor.org']}
+        sample = lambda _: '+.vendor.org\n+.ai.vendor.org\n+.api.ai.vendor.org\n+.other.vendor.org\nservice.example.org'
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(merge.merge('demo', spec, ['vendor.org'], sample)[0],
+                             ['DOMAIN,service.example.org', 'DOMAIN-SUFFIX,ai.vendor.org'])
+            spec['exclude'] = ['vendor.org']
+            self.assertEqual(merge.merge('demo', spec, ['vendor.org'], sample)[0], ['DOMAIN,service.example.org'])
+
+    def test_shared_root_and_unrelated_exceptions_are_rejected(self):
+        for value in ['vendor.org','notvendor.org','other.org']:
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'suffix exception'):
+                merge.merge('demo', {'allow_suffixes':[value]}, ['vendor.org'])
+
+
 class RepositoryTests(unittest.TestCase):
+    def test_registry_matches_published_files(self):
+        specs = yaml.safe_load(merge.CONFIG.read_text())['rulesets']
+        self.assertEqual(set(specs), {p.stem for p in (merge.ROOT / 'mihomo/rules').glob('*.list')})
+        for name, spec in specs.items():
+            self.assertIn(spec['mode'], ('manual', 'merge'))
+            self.assertEqual(spec['output'], 'mihomo/rules/' + name + '.list')
+
+    def test_manual_grammar_and_duplicates(self):
+        specs = yaml.safe_load(merge.CONFIG.read_text())['rulesets']
+        for name, spec in specs.items():
+            if spec['mode'] != 'manual':
+                continue
+            rules = merge.read_rules(merge.ROOT / spec['output'])
+            self.assertEqual(len(rules), len(set(rules)), name)
+            for rule in rules:
+                with self.subTest(name=name, rule=rule):
+                    if name == 'reject':
+                        host = re.fullmatch(r'AND,\(\(NETWORK,udp\),\(DST-PORT,443\),\(DOMAIN-SUFFIX,([^,)]+)\)\)', rule)
+                        self.assertIsNotNone(host)
+                        merge.domain(host[1])
+                    elif name == 'direct' and rule in {'DOMAIN-SUFFIX,lan','DOMAIN-SUFFIX,local','DOMAIN-SUFFIX,localdomain'}:
+                        # Reserved single-label local zones are not public hostnames.
+                        continue
+                    elif rule.startswith('DOMAIN-REGEX,'):
+                        self.assertIn(name, ('direct','gemini_session'))
+                        re.compile(rule.split(',',1)[1])
+                    else:
+                        self.assertEqual(merge.parse_classical(rule), [rule])
+
+    def test_service_boundaries(self):
+        def rows(name):
+            return set(merge.read_rules(merge.ROOT / ('mihomo/rules/'+name+'.list')))
+        github = rows('github')
+        dev = rows('dev_tools')
+        gemini = rows('gemini')
+        session = rows('gemini_session')
+        for host in ('github.com','githubusercontent.com','ghcr.io','rawgit.com','rawgithub.com'):
+            self.assertIn('DOMAIN-SUFFIX,'+host, github)
+        self.assertFalse(github & (dev | rows('ai_assistant')))
+        self.assertFalse(any('copilot' in rule or 'npm' in rule for rule in github))
+        for host in ('npm.community','npmjs.org','npmjs.com','xethub.hf.co','cdn-lfs.huggingface.co'):
+            self.assertIn('DOMAIN-SUFFIX,'+host, dev)
+        self.assertTrue(any(r.startswith('DOMAIN,docker-images-prod.') and r.endswith('.r2.cloudflarestorage.com') for r in dev))
+        self.assertIn('DOMAIN-SUFFIX,cloudflarestorage.com',rows('shared_cdn'))
+        for host in ('google.com','googleapis.com','googleusercontent.com'):
+            self.assertNotIn('DOMAIN-SUFFIX,'+host, gemini | session | rows('google_drive'))
+        for host in ('labs.google','aistudio.google.com','gemini.google.com','antigravity.google.com','notebooklm.google.com'):
+            self.assertIn('DOMAIN-SUFFIX,'+host, gemini)
+        for host in ('accounts.google.com','oauth2.googleapis.com','storage.googleapis.com'):
+            self.assertIn('DOMAIN,'+host,session)
+            self.assertNotIn('DOMAIN,'+host,gemini)
+        pattern, = [r.split(',',1)[1] for r in session if r.startswith('DOMAIN-REGEX,')]
+        self.assertTrue(re.search(pattern,'us-central1-aiplatform.googleapis.com'))
+        self.assertFalse(re.search(pattern,'us-central1-aiplatform.googleapis.com.example.org'))
+        self.assertIn('DOMAIN-SUFFIX,drive.google.com',rows('google_drive'))
+        self.assertIn('DOMAIN-SUFFIX,steamcommunity.com',rows('games'))
+        self.assertIn('DOMAIN-SUFFIX,binance.com',rows('crypto'))
+        self.assertIn('DOMAIN-SUFFIX,elevenlabsusercontent.com',rows('us_priority'))
+        self.assertNotIn('DOMAIN-SUFFIX,elevenlabsusercontent.com',rows('ai_assistant'))
+
     def test_all_committed_mihomo_rules_are_valid(self):
         config = yaml.safe_load(merge.CONFIG.read_text())
         for name, spec in config['rulesets'].items():

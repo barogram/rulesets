@@ -1,0 +1,9 @@
+# 可选。Google 共享登录、资源接口和各地区 Vertex AI 使用同一出口。
+DOMAIN,accounts.google.com
+DOMAIN,oauth2.googleapis.com
+DOMAIN,auth.cloud.google
+DOMAIN,sts.googleapis.com
+DOMAIN,cloudresourcemanager.googleapis.com
+DOMAIN,www.googleapis.com
+DOMAIN,storage.googleapis.com
+DOMAIN-REGEX,^[a-z0-9-]+-aiplatform\.googleapis\.com$

@@ -1,4 +1,4 @@
-# rulefiles
+# rulesets
 
 个人维护的代理静态资源仓库：Surge 与 Mihomo 的规则集、模块、覆写、脚本与图标。
 
@@ -37,26 +37,34 @@ Mihomo 规则集由 GitHub Action 每天自动合并多个上游项目并去重�
 
 ```yaml
 rule-providers:
-  openai_list:
+  openai:
     type: http
     behavior: classical
     format: text
     url: https://raw.githubusercontent.com/barogram/rulesets/main/mihomo/rules/openai.list
     interval: 86400
-    path: ./ruleset/openai_list.list
+    path: ./ruleset/openai.list
     proxy: 日常代理
 rules:
-  - RULE-SET,openai_list,OpenAI
+  - RULE-SET,openai,OpenAI
 ```
 
-Mihomo 调试订阅使用全部 17 份规则集。
-规则的**引用顺序在模板里决定**（Mihomo 首条命中），本仓库只负责规则内容本身。
+Mihomo 调试订阅使用全部 21 份规则集。provider 名和文件主名一致，例如
+`openai` 对应 `openai.list`。引用时同步更新 `RULE-SET`、DNS 的 `rule-set:`
+和缓存路径。
 
-`dev_tools.list` 不再收录 GitHub 主站、API、GHCR、GitHub 用户内容及 Copilot，
-客户端应保留现有 GitHub provider，并将 Copilot 专用规则放在 GitHub 之前。
-Docker、npm、GitLab、语言包管理和 IDE 仍走开发工具。现有 GitHub provider 未覆盖的
-四个历史下载域名保留在开发工具本地补充，Test 可在模板中将它们明确指向 GitHub。
-这项拆分不修改 Surge 手动列表。
+Mihomo 按首条命中处理，客户端应让 DNS 和流量遵循同一优先级。
+
+- Google 会话、Gemini、网盘和 YouTube 先于 Google 通用规则。后者先于
+  `us_priority`，让 Play、Voice 和 Google 开发服务跟随谷歌服务。
+- `gemini_session` 包含共享登录、存储和区域接口。启用它会影响同一域名下的非 AI 请求。
+  [Google Cloud 网络说明](https://docs.cloud.google.com/docs/security/compliance/deploy-antigravity-us-public-sector)
+  列出了 Antigravity 更新端点。
+- `dev_tools` 先于 `shared_cdn` 和 `ai_assistant`，保证 Docker 镜像和模型下载走开发工具。
+  共享托管域名先于 `cloudflare`。npm 和 Copilot 先于 GitHub，分别归开发工具和智能助理。
+- `github` 包含 GHCR、用户内容和四个历史下载域名，可替代原有 GitHub MRS。
+  使用 GitHub MRS 的旧客户端若需要这些历史域名，应改用此表。
+- 交易所专属主机先于 GitHub Pages 和 Cloudflare。中国区 Steam 下载直连例外先于游戏规则。
 
 ### 规则集一览
 
@@ -70,6 +78,7 @@ Docker、npm、GitLab、语言包管理和 IDE 仍走开发工具。现有 GitHu
 | `muse.list` | Muse | kenzok8 Muse、MetaCubeX `category-ai-!cn` 的 Meta 子集 |
 | `ai_assistant.list` | 智能助理 | kenzok8 AI（其他 AI 服务） |
 | `cloudflare.list` | Cloudflare | MetaCubeX geosite `cloudflare`、blackmatrix7 Cloudflare |
+| `github.list` | GitHub | MetaCubeX geosite `github` 和历史下载地址，剔除 npm、Copilot 专属条目 |
 | `dev_tools.list` | 开发工具 | MetaCubeX geosite `docker`，叠加包管理、IDE 等本地补充 |
 | `games.list` | 游戏平台 | MetaCubeX geosite `steam`、blackmatrix7 Steam |
 | `crypto.list` | 交易所 | MetaCubeX geosite `binance`、blackmatrix7 Binance |
@@ -79,6 +88,9 @@ Docker、npm、GitLab、语言包管理和 IDE 仍走开发工具。现有 GitHu
 | 文件 | 目标策略组 | 内容 |
 |---|---|---|
 | `direct.list` | DIRECT | 个人域名、国内游戏 CDN 等直连 |
+| `gemini_session.list` | Gemini | 共享身份、资源和各区域 Vertex AI 接口 |
+| `google_drive.list` | 谷歌网盘 | Drive、Docs、Sheets 和 Slides |
+| `shared_cdn.list` | 日常代理 | R2、Pages、Workers 和 Stream 等共享域名 |
 | `daily.list` | 日常代理 | 日常代理补充 |
 | `us_priority.list` | 美国优先 | Google 例外域名、美国生活类、PayPal 等 |
 | `reject.list` | REJECT | QUIC 拒绝（强制 TCP）等 |
@@ -90,7 +102,7 @@ Docker、npm、GitLab、语言包管理和 IDE 仍走开发工具。现有 GitHu
 上游选型原则：积极维护、未归档、格式稳定。MetaCubeX/meta-rules-dat 每日更新，
 是 geosite 数据的事实标准；blackmatrix7/ios_rule_script 按服务分类细致；
 kenzok8/ruleset 对 AI 服务（尤其 Muse、Claude 第三方依赖）覆盖独到。
-主要厂商规则集交叉合并多个来源。开发工具仅合并 Docker 上游和本地补充；GitHub 由客户端现有 GitHub 独立规则集接管，保留 Copilot 专项在 GitHub 前命中。
+开发工具只采集 Docker 上游和本地补充。GitHub 单独采集一次。
 
 ### 自动合并机制
 
@@ -108,6 +120,7 @@ kenzok8/ruleset 对 AI 服务（尤其 Muse、Claude 第三方依赖）覆盖独
     `intercom.io`、`datadoghq.com`、`google.com`、`microsoft.com` 等），
     防止把其他应用的流量误拽进 AI 组；精确子域名可放进 extras 保留，
     如 `anthropic.auth0.com`、`o1158394.ingest.us.sentry.io`。
+  - `allow_suffixes` 只放行逐项核准的子域后缀，禁止放行共享根域，仍受本表排除项约束。
   - 本地补充也经过排除过滤。`exclude_rules` 排除明确共享的精确主机，
     `exclude_types` 排除不适合该服务的地址类规则。Cloudflare 不收整个 CDN 网段，
     OpenAI 不收整个云商 ASN；保留独立 TURN IPv4 和专属 `chatgpt.livekit.cloud`。

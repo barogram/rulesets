@@ -84,6 +84,27 @@ rulesets:
     output: mihomo/rules/gemini.list
     target: Gemini
     mode: merge
+    # Only these Google AI suffixes may override the shared-root exclusion.
+    allow_suffixes:
+      - aicode.googleapis.com
+      - aida.googleapis.com
+      - aisandbox-pa.googleapis.com
+      - aistudio.google.com
+      - antigravity.google.com
+      - bard.google.com
+      - flow.google.com
+      - geller-pa.googleapis.com
+      - gemini.google.com
+      - generativelanguage.googleapis.com
+      - jules.google.com
+      - labs.google.com
+      - labstailwind.pa.googleapis.com
+      - makersuite.google.com
+      - notebook.google.com
+      - notebooklm.google.com
+      - opal.google.com
+      - proactivebackend-pa.googleapis.com
+      - robinfrontend-pa.googleapis.com
     sources:
       - name: MetaCubeX geosite google-gemini
         url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.list
@@ -125,6 +146,7 @@ rulesets:
       - muse.ai
       - anthropic-cdn.com
       - sora.com
+      - elevenlabsusercontent.com
 
   cloudflare:
     output: mihomo/rules/cloudflare.list
@@ -139,6 +161,21 @@ rulesets:
       - name: blackmatrix7 Cloudflare
         url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Cloudflare/Cloudflare.list
         format: classical
+
+  github:
+    output: mihomo/rules/github.list
+    target: GitHub
+    mode: merge
+    exclude: [npmjs.org, npmjs.com, npm.community, githubcopilot.com]
+    exclude_rules:
+      - DOMAIN,copilot-telemetry-service.githubusercontent.com
+      - DOMAIN,copilot-telemetry.githubusercontent.com
+      - DOMAIN,copilotprodattachments.blob.core.windows.net
+      - DOMAIN,production-copilot-host-westus.webpubsub.azure.com
+    sources:
+      - name: MetaCubeX geosite github
+        url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.list
+        format: geosite
 
   dev_tools:
     output: mihomo/rules/dev_tools.list
@@ -174,6 +211,9 @@ rulesets:
         format: classical
 
   # 以下为个人偏好/私有性质，没有合适的上游，纯手动维护，脚本不碰
+  google_drive:   {output: mihomo/rules/google_drive.list,   target: 谷歌网盘, mode: manual}
+  gemini_session: {output: mihomo/rules/gemini_session.list, target: Gemini, mode: manual}
+  shared_cdn:     {output: mihomo/rules/shared_cdn.list,     target: 日常代理, mode: manual}
   direct:      {output: mihomo/rules/direct.list,      target: DIRECT,       mode: manual}
   daily:       {output: mihomo/rules/daily.list,       target: 日常代理,     mode: manual}
   us_priority: {output: mihomo/rules/us_priority.list, target: 美国优先,     mode: manual}
