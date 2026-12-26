@@ -1,6 +1,6 @@
 # crypto（目标策略组：交易所）
 # 自动生成：scripts/merge_upstream.py 合并上游 + mihomo/rules-extra/crypto.list，勿直接编辑
-# 上游：MetaCubeX geosite binance (45)；blackmatrix7 Binance (12)
+# 上游：MetaCubeX geosite binance (46)；blackmatrix7 Binance (12)
 
 DOMAIN,zftksc.cdn-settings.appsflyersdk.com
 DOMAIN,zftksc.launches.appsflyersdk.com
