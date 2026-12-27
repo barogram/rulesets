@@ -32,6 +32,13 @@ class ParsingTests(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 merge.parse_classical(text)
 
+    def test_classical_rejects_ambiguous_trailing_options(self):
+        for line in ('DOMAIN,example.com,one,two', 'DOMAIN,example.com,no-resolve',
+                     'DOMAIN,example.com,', 'IP-ASN,32590,no-resolve,no-resolve',
+                     'IP-CIDR,192.0.2.0/24,no-resolve,policy', 'IP-CIDR6,::/0,,no-resolve'):
+            with self.subTest(line=line), self.assertRaises(ValueError):
+                merge.parse_classical(line)
+
     def test_broad_classical_matches_are_dropped(self):
         self.assertEqual(merge.parse_classical('DOMAIN-KEYWORD,google\nDOMAIN-REGEX,.*google.*\nAND,((NETWORK,UDP),(DST-PORT,443))'), [])
 
@@ -229,6 +236,18 @@ class RepositoryTests(unittest.TestCase):
         for path in merge.EXTRAS_DIR.glob('*.list'):
             with self.subTest(extra=path.name):
                 self.assertTrue(merge.parse_classical(path.read_text()))
+
+    def test_published_files_cover_allowed_local_extras(self):
+        config = yaml.safe_load(merge.CONFIG.read_text())
+        for path in merge.EXTRAS_DIR.glob('*.list'):
+            with self.subTest(extra=path.name):
+                spec = config['rulesets'][path.stem]
+                self.assertEqual(spec['mode'], 'merge')
+                allowed = merge.rule_filter(spec, config['global_exclude'])
+                rows = merge.read_rules(merge.ROOT / spec['output'])
+                extras = [r for r in merge.parse_classical(path.read_text()) if allowed(r)]
+                self.assertEqual(rows, merge.dedupe(rows + extras))
+                self.assertTrue(all(allowed(r) for r in rows))
 
     def test_development_and_ai_ownership(self):
         dev = set(merge.read_rules(merge.ROOT / 'mihomo/rules/dev_tools.list'))

@@ -87,6 +87,11 @@ def parse_classical(text):
             continue
         if kind not in KEEP_TYPES or len(parts) < 2:
             raise ValueError(f"invalid classical entry {line!r}")
+        tail = parts[2:]
+        if kind not in DOMAIN_TYPES and tail and tail[-1] == "no-resolve":
+            tail.pop()
+        if len(tail) > 1 or (tail and tail[0] in ("", "no-resolve")):
+            raise ValueError(f"unexpected fields in {line!r}")
         if kind in DOMAIN_TYPES:
             value = domain(parts[1])
         elif kind in {"IP-CIDR", "IP-CIDR6"}:
@@ -139,8 +144,7 @@ def read_rules(path):
     return list(lines(path.read_text())) if path.exists() else []
 
 
-def merge(name, spec, global_exclude, fetcher=None):
-    fetcher = fetch if fetcher is None else fetcher
+def rule_filter(spec, global_exclude):
     excludes = spec.get("exclude", [])
     # Use a per-list exception only for explicitly reviewed children, never a shared root.
     allowed_suffixes = {domain(s) for s in spec.get("allow_suffixes", [])}
@@ -156,6 +160,12 @@ def merge(name, spec, global_exclude, fetcher=None):
                 (not excluded(rule, global_exclude) or rule_domain(rule) in allowed_suffixes) and
                 rule.split(",")[0] not in excluded_types)
 
+    return allowed
+
+
+def merge(name, spec, global_exclude, fetcher=None):
+    fetcher = fetch if fetcher is None else fetcher
+    allowed = rule_filter(spec, global_exclude)
     merged, notes = [], []
     if not spec.get("sources"):
         raise ValueError("merge ruleset has no sources")
