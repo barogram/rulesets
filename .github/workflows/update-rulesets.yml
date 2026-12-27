@@ -52,13 +52,15 @@ jobs:
         run: python3 -m pip install -r scripts/requirements.txt
       - name: Merge upstream rulesets
         run: python3 -B scripts/merge_upstream.py
+      - name: Assemble optional Mihomo bundles
+        run: python3 -B scripts/build_bundles.py
       - name: Validate generated artifacts
         run: python3 -B -m unittest discover -s scripts -p 'test_*.py' -v
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- 'mihomo/rules/*.list'
+          git add -- 'mihomo/rules/*.list' 'mihomo/bundles/*.list'
           if git diff --cached --quiet; then
             echo "No ruleset changes."
           else

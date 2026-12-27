@@ -16,6 +16,7 @@ Mihomo 规则集由 GitHub Action 每天自动合并多个上游项目并去重�
 │   └── templates/    # Surge 配置模板
 ├── mihomo/
 │   ├── rules/        # Mihomo 规则集（classical .list，自动生成 + 手动）
+│   ├── bundles/      # 按出口合并的可选规则集
 │   ├── rules-extra/  # 本地补充规则（上游没有的域名/IP，合并时保留）
 │   ├── overrides/    # Mihomo 覆写
 │   └── templates/    # Mihomo 配置模板
@@ -171,3 +172,20 @@ Surge 在下次刷新远程规则时使用新版。
   私有规则（回家路由、个人服务器 IP 等）只放在模板内联，不进仓库。
 - 自动生成文件头部会注明上游来源与规则数，排查问题先看文件头和 Action 日志。
 - 规则内容变化会在 24 小时内随客户端 rule-provider 刷新生效（`interval: 86400`）。
+
+
+## Mihomo 聚合规则
+
+`mihomo/bundles/` 是可选的 classical 文本规则。每份只引用一次，避免同时加载对应单表。原有 `mihomo/rules/` 的名称和地址继续可用。
+
+| 文件 | 内容 |
+| --- | --- |
+| gemini.list | Gemini 服务、共享登录和区域 Vertex AI，放在 Google 前 |
+| daily.list | 日常代理和共享 CDN，放在开发工具后、Cloudflare 前 |
+| japan.list | 日本站和 Reddit |
+| us_priority.list | 美国服务、金融、PayPal、LinkedIn、TikTok。Google 域名由 Google 表接管 |
+| crypto.list | 交易所、Bybit 和 OKX，放在 GitHub 和 Cloudflare 前 |
+| social.list | Telegram、X、Discord，放在 AI 服务后、Google 前。Telegram IP 另行引用 |
+| media.list | Netflix 和 Prime Video。Netflix IP 另行引用 |
+
+[聚合脚本](scripts/build_bundles.py)复用仓库现有表和 MetaCubeX geosite 文本源。按域名边界去重，保留精确匹配、正则与 no-resolve。更新任务在上游合并后生成，空数据、格式错误或数量异常会阻止发布。手动调整源表后运行 `python3 -B scripts/build_bundles.py`，再运行 `python3 -B -m unittest discover -s scripts`。

@@ -1,0 +1,16 @@
+# scripts/build_bundles.py | daily + shared_cdn
+DOMAIN,gsa.apple.com
+DOMAIN,subapi.dnscli.top
+DOMAIN-SUFFIX,cloudflarestorage.com
+DOMAIN-SUFFIX,cloudflarestoragegw.com
+DOMAIN-SUFFIX,cloudflarestream.com
+DOMAIN-SUFFIX,pages.dev
+DOMAIN-SUFFIX,push-apple.com.akadns.net
+DOMAIN-SUFFIX,push.apple.com
+DOMAIN-SUFFIX,r2.dev
+DOMAIN-SUFFIX,raksmart.com
+DOMAIN-SUFFIX,unsplash.com
+DOMAIN-SUFFIX,v6vps.com
+DOMAIN-SUFFIX,videodelivery.net
+DOMAIN-SUFFIX,workers.dev
+IP-CIDR,1.1.1.1/32,no-resolve
