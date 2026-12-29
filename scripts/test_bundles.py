@@ -28,7 +28,7 @@ class BundleTests(unittest.TestCase):
         self.assertEqual((rules / 'daily.list').read_text(), build.legacy_daily())
         for key, hosts in {
             'apple-direct': 'gsa.apple.com gsas.apple.com gsa-gpk.apple.com idmsa.apple.com',
-            'apple-push': 'push.apple.com push-apple.com.akadns.net',
+            'apple-push': 'push.apple.com push-apple.com.akadns.net courier-push-apple.com.akadns.net',
             'apple-intelligence': 'apple-relay.apple.com apple-relay.fastly-edge.com apple-relay.cloudflare.com cp4.cloudflare.com',
         }.items():
             entries = list(build.local_rules(key))
