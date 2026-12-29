@@ -1,12 +1,20 @@
-"""Translate the three lists that use Mihomo-only rule syntax."""
+"""Translate the lists that use Mihomo-only rule syntax."""
 import re
 from merge_upstream import ROOT, lines, write_atomic
 
 DEST = ROOT / 'surge/bundles'
-SOURCES = {'direct':'rules', 'reject':'rules', 'gemini':'bundles'}
+SOURCES = {'apple-push-ip':'rules', 'direct':'rules', 'reject':'rules', 'gemini':'bundles'}
 
 
 def convert(line):
+    apns = re.fullmatch(
+        r'AND,\(\(NETWORK,tcp\),\(OR,\(\(DST-PORT,5223\),\(DST-PORT,443\),\(DST-PORT,2197\)\)\),'
+        r'\((IP-CIDR6?),([0-9a-f.:/]+),no-resolve\)\)', line)
+    if apns:
+        from ipaddress import ip_network
+        if ip_network(apns[2]).version != (6 if apns[1] == 'IP-CIDR6' else 4):
+            raise ValueError('APNs address family')
+        return [line.replace('NETWORK,tcp', 'PROTOCOL,TCP').replace('DST-PORT', 'DEST-PORT')]
     if line.startswith(('DOMAIN,','DOMAIN-SUFFIX,','IP-CIDR,','IP-CIDR6,')):
         return [line]
     if re.fullmatch(r'AND,\(\(NETWORK,udp\),\(DST-PORT,443\),\(DOMAIN-SUFFIX,[a-z0-9.-]+\)\)',line):

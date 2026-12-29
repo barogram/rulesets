@@ -216,6 +216,7 @@ rulesets:
   shared_cdn:     {output: mihomo/rules/shared_cdn.list,     target: 日常代理, mode: manual}
   direct:      {output: mihomo/rules/direct.list,      target: DIRECT,       mode: manual}
   apple-direct: {output: mihomo/rules/apple-direct.list, target: DIRECT, mode: manual}
+  apple-push-ip: {output: mihomo/rules/apple-push-ip.list, target: Apple APNs, mode: manual}
   apple-push: {output: mihomo/rules/apple-push.list, target: Apple APNs, mode: manual}
   apple-intelligence: {output: mihomo/rules/apple-intelligence.list, target: Apple 智能, mode: manual}
   proxy-services: {output: mihomo/rules/proxy-services.list, target: 日常代理, mode: manual}

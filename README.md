@@ -93,6 +93,7 @@ Mihomo 按首条命中处理，客户端应让 DNS 和流量遵循同一优先�
 | `google_drive.list` | 谷歌网盘 | Drive、Docs、Sheets 和 Slides |
 | `shared_cdn.list` | 日常代理 | R2、Pages、Workers 和 Stream 等共享域名 |
 | `apple-direct.list` | DIRECT | Apple 账户、设备激活与证书验证 |
+| `apple-push-ip.list` | Apple APNs | [Apple 公布的网段](https://support.apple.com/en-us/102266)，仅 TCP 5223、443、2197。Surge 引用 surge/bundles 同名文件，放在账户直连和推送域名之后 |
 | `apple-push.list` | Apple APNs | Apple 推送 APNs |
 | `apple-intelligence.list` | Apple 智能 | Apple 智能与私有云计算中继 |
 | `proxy-services.list` | 日常代理 | 代理服务与站点例外 |

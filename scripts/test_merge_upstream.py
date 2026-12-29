@@ -181,7 +181,10 @@ class RepositoryTests(unittest.TestCase):
             self.assertEqual(len(rules), len(set(rules)), name)
             for rule in rules:
                 with self.subTest(name=name, rule=rule):
-                    if name == 'reject':
+                    if name == 'apple-push-ip':
+                        from build_surge import convert
+                        self.assertIn('(PROTOCOL,TCP)', convert(rule)[0])
+                    elif name == 'reject':
                         host = re.fullmatch(r'AND,\(\(NETWORK,udp\),\(DST-PORT,443\),\(DOMAIN-SUFFIX,([^,)]+)\)\)', rule)
                         self.assertIsNotNone(host)
                         merge.domain(host[1])
