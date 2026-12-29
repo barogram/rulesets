@@ -33,6 +33,4 @@ DOMAIN-SUFFIX,paypal.com
 DOMAIN-SUFFIX,paypalobjects.com
 DOMAIN-SUFFIX,paypal.me
 DOMAIN-SUFFIX,braintreepayments.com
-DOMAIN,apple-relay.apple.com
-DOMAIN,apple-relay.fastly-edge.com
 DOMAIN,gspe1-ssl.ls.apple.com

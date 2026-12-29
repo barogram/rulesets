@@ -1,0 +1,21 @@
+# Apple 账户、设备激活与证书验证
+DOMAIN,gsa.apple.com
+DOMAIN,gsas.apple.com
+DOMAIN,gsa-gpk.apple.com
+DOMAIN,gsa.idms-apple.com.akadns.net
+DOMAIN,account.apple.com
+DOMAIN,appleid.apple.com
+DOMAIN,appleid.cdn-apple.com
+DOMAIN,idmsa.apple.com
+DOMAIN,setup.icloud.com
+DOMAIN,setup.icloud.com.cn
+DOMAIN,auth.icloud.com
+DOMAIN,auth.icloud.com.cn
+DOMAIN,albert.apple.com
+DOMAIN,humb.apple.com
+DOMAIN,static.ips.apple.com
+DOMAIN,certs.apple.com
+DOMAIN,ocsp.apple.com
+DOMAIN,ocsp2.apple.com
+DOMAIN,crl.apple.com
+DOMAIN,valid.apple.com

@@ -23,6 +23,30 @@ class BundleTests(unittest.TestCase):
             if not remote:
                 self.assertEqual(rows, dedupe(inherited))
 
+    def test_apple_boundaries(self):
+        rules = build.ROOT / 'mihomo/rules'
+        self.assertEqual((rules / 'daily.list').read_text(), build.legacy_daily())
+        for key, hosts in {
+            'apple-direct': 'gsa.apple.com gsas.apple.com gsa-gpk.apple.com idmsa.apple.com',
+            'apple-push': 'push.apple.com push-apple.com.akadns.net',
+            'apple-intelligence': 'apple-relay.apple.com apple-relay.fastly-edge.com apple-relay.cloudflare.com cp4.cloudflare.com',
+        }.items():
+            entries = list(build.local_rules(key))
+            self.assertTrue(set(hosts.split()) <= {r.split(',')[1] for r in entries})
+            for path in [*rules.glob('*.list'), *build.DEST.glob('*.list')]:
+                if path.stem == key or (key == 'apple-push' and path.stem == 'daily'):
+                    continue
+                for row in read_rules(path):
+                    kind, host, *_ = row.split(',')
+                    # Exact relay names must precede the generic Cloudflare suffix in clients.
+                    if (key, path.stem, row) == ('apple-intelligence', 'cloudflare', 'DOMAIN-SUFFIX,cloudflare.com'):
+                        continue
+                    for entry in entries:
+                        target = entry.split(',')[1]
+                        if kind in ('DOMAIN', 'DOMAIN-SUFFIX'):
+                            self.assertFalse(host == target or (kind == 'DOMAIN-SUFFIX' and
+                                             target.endswith('.' + host)), (path, row, target))
+
     def test_targets(self):
         expected = {
             'gemini': ['labs.google', 'accounts.google.com', 'aida.googleapis.com'],
@@ -30,7 +54,7 @@ class BundleTests(unittest.TestCase):
             'crypto': ['binance.com', 'bybit-exchange.github.io', 'okx.com.cdn.cloudflare.net'],
             'social': ['telegram.org', 'x.com', 'discord.com', 'discord-attachments-uploads-prd.storage.googleapis.com'],
             'media': ['netflix.com', 'primevideo.com'],
-            'daily': ['gsa.apple.com', 'cloudflarestorage.com'],
+            'daily': ['push.apple.com', 'cloudflarestorage.com'],
             'japan': ['mercari.jp', 'reddit.com', 'redditstatus.com'],
         }
         for key, required in expected.items():

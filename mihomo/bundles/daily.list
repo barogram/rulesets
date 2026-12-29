@@ -1,5 +1,4 @@
-# scripts/build_bundles.py | daily + shared_cdn
-DOMAIN,gsa.apple.com
+# scripts/build_bundles.py | proxy-services + apple-push + shared_cdn
 DOMAIN,subapi.dnscli.top
 DOMAIN-SUFFIX,cloudflarestorage.com
 DOMAIN-SUFFIX,cloudflarestoragegw.com

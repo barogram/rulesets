@@ -9,7 +9,7 @@ BASE = 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geos
 # Each row combines existing local lists with the equivalent text sources for small MRS sets.
 BUNDLES = {
     'gemini': (('gemini', 'gemini_session'), ()),
-    'daily': (('daily', 'shared_cdn'), ()),
+    'daily': (('proxy-services', 'apple-push', 'shared_cdn'), ()),
     'japan': (('jp_extra',), ('reddit',)),
     'us_priority': (('us_priority', 'finance_us'), ('tiktok', 'linkedin', 'paypal')),
     'crypto': (('crypto',), ('bybit', 'okx')),
@@ -61,11 +61,17 @@ def render(name, sources):
     return '# scripts/build_bundles.py | ' + ' + '.join(local + remote) + '\n' + '\n'.join(combined) + '\n'
 
 
+def legacy_daily():
+    rows = [r for key in ('proxy-services', 'apple-push') for r in local_rules(key)]
+    return '# Legacy URL | proxy-services + apple-push\n' + '\n'.join(rows) + '\n'
+
+
 def main():
     keys = sorted({k for _, remote in BUNDLES.values() for k in remote})
     with ThreadPoolExecutor(4) as pool:
         sources = dict(pool.map(upstream, keys))
     pending = {name: render(name, sources) for name in BUNDLES}
+    write_atomic(ROOT / 'mihomo/rules/daily.list', legacy_daily())
     for name, text in pending.items():
         path = DEST / (name + '.list')
         if not path.exists() or path.read_text() != text:

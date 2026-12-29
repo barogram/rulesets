@@ -92,7 +92,11 @@ Mihomo 按首条命中处理，客户端应让 DNS 和流量遵循同一优先�
 | `gemini_session.list` | Gemini | 共享身份、资源和各区域 Vertex AI 接口 |
 | `google_drive.list` | 谷歌网盘 | Drive、Docs、Sheets 和 Slides |
 | `shared_cdn.list` | 日常代理 | R2、Pages、Workers 和 Stream 等共享域名 |
-| `daily.list` | 日常代理 | 日常代理补充 |
+| `apple-direct.list` | DIRECT | Apple 账户、设备激活与证书验证 |
+| `apple-push.list` | Apple APNs | Apple 推送 APNs |
+| `apple-intelligence.list` | Apple 智能 | Apple 智能与私有云计算中继 |
+| `proxy-services.list` | 日常代理 | 代理服务与站点例外 |
+| `daily.list` | 旧版兼容 | 自动生成，新配置请分开引用以上列表 |
 | `us_priority.list` | 美国优先 | Google 例外域名、美国生活类、PayPal 等 |
 | `reject.list` | REJECT | QUIC 拒绝（强制 TCP）等 |
 | `finance_us.list` | 美国优先 | 美区银行/支付/券商 |
@@ -181,7 +185,7 @@ Surge 在下次刷新远程规则时使用新版。
 | 文件 | 内容 |
 | --- | --- |
 | gemini.list | Gemini 服务、共享登录和区域 Vertex AI，放在 Google 前 |
-| daily.list | 日常代理和共享 CDN，放在开发工具后、Cloudflare 前 |
+| daily.list | 旧版兼容。新配置将账户直连、推送和 Apple 智能放在通用 Apple 和 Cloudflare 之前，proxy-services 和 shared_cdn 沿用原顺序 |
 | japan.list | 日本站和 Reddit |
 | us_priority.list | 美国服务、金融、PayPal、LinkedIn、TikTok。Google 域名由 Google 表接管 |
 | crypto.list | 交易所、Bybit 和 OKX，放在 GitHub 和 Cloudflare 前 |
