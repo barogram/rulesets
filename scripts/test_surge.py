@@ -1,5 +1,5 @@
 import unittest
-from build_surge import DEST, SOURCES, convert, render
+from build_surge import DEST, SOURCES, DOMAINS, convert, render, domain_set
 
 
 class Surge(unittest.TestCase):
@@ -25,3 +25,15 @@ class Surge(unittest.TestCase):
     def test_no_silent_drops(self):
         with self.assertRaises(ValueError):
             convert('DOMAIN-REGEX,.*')
+
+    def test_domains(self):
+        for name in DOMAINS:
+            data = (DEST/(name+'.list')).read_text()
+            upstream = '\n'.join('+'+r if r.startswith('.') else r for r in data.splitlines())
+            self.assertEqual(domain_set(name, upstream), data)
+        self.assertEqual(domain_set('linuxdo', '+.linux.do\nexample.org\n+.linux.do'), '.linux.do\nexample.org\n')
+        for bad in ('+.cn', '+.com', 'DOMAIN,x.y', '*.x.y', 'https://linux.do', '1.1.1.1'):
+            with self.assertRaises(ValueError):
+                domain_set('linuxdo', '+.linux.do\n'+bad)
+        with self.assertRaises(ValueError):
+            domain_set('geolocation-not-cn', '+.google.com')

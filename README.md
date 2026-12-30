@@ -191,6 +191,8 @@ Surge 在下次刷新远程规则时使用新版。
 | us_priority.list | 美国服务、金融、PayPal、LinkedIn、TikTok。Google 域名由 Google 表接管 |
 | crypto.list | 交易所、Bybit 和 OKX，放在 GitHub 和 Cloudflare 前 |
 | social.list | Telegram、X、Discord，放在 AI 服务后、Google 前。Telegram IP 另行引用 |
+| [forums.list](mihomo/rules/forums.list) | 技术论坛及海外社区，接在社交规则之后，使用社交网络。按 [MetaCubeX gfw](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/gfw.list) 逐站筛选，不整表导入 |
+| surge/bundles/{nodeseek,linuxdo,v2ex,geolocation-not-cn}.list | 从 MetaCubeX 同名 geosite 文本生成 Surge DOMAIN-SET，末项对应 `geolocation-!cn`。前三项使用社交网络，末项放在国内域名后、国内 IP 前，使用日常代理 |
 | media.list | Netflix 和 Prime Video。Netflix IP 另行引用 |
 
 [聚合脚本](scripts/build_bundles.py)复用仓库现有表和 MetaCubeX geosite 文本源。按域名边界去重，保留精确匹配、正则与 no-resolve。更新任务在上游合并后生成，空数据、格式错误或数量异常会阻止发布。手动调整源表后运行 `python3 -B scripts/build_bundles.py`，再运行 `python3 -B -m unittest discover -s scripts`。

@@ -211,6 +211,7 @@ rulesets:
         format: classical
 
   # 以下为个人偏好/私有性质，没有合适的上游，纯手动维护，脚本不碰
+  forums: {output: mihomo/rules/forums.list, target: 社交网络, mode: manual}
   google_drive:   {output: mihomo/rules/google_drive.list,   target: 谷歌网盘, mode: manual}
   gemini_session: {output: mihomo/rules/gemini_session.list, target: Gemini, mode: manual}
   shared_cdn:     {output: mihomo/rules/shared_cdn.list,     target: 日常代理, mode: manual}
