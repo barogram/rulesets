@@ -45,6 +45,7 @@ DOMAIN,oauth2.googleapis.com
 DOMAIN,proactivebackend-pa.clients.google.com
 DOMAIN,proactivebackend-pa.clients6.google.com
 DOMAIN,robinfrontend-pa.googleapis.com
+DOMAIN,stitch.googleapis.com
 DOMAIN,storage.googleapis.com
 DOMAIN,sts.googleapis.com
 DOMAIN,us-discoveryengine.googleapis.com

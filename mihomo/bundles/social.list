@@ -1,6 +1,7 @@
 # scripts/build_bundles.py | telegram + twitter + discord
 DOMAIN,discord-attachments-uploads-prd.storage.googleapis.com
 DOMAIN,hammerandchisel.ssl.zendesk.com
+DOMAIN,o30969.ingest.us.sentry.io
 DOMAIN-SUFFIX,ads-twitter.com
 DOMAIN-SUFFIX,airhorn.solutions
 DOMAIN-SUFFIX,airhornbot.com
@@ -36,6 +37,7 @@ DOMAIN-SUFFIX,graph.org
 DOMAIN-SUFFIX,periscope.tv
 DOMAIN-SUFFIX,pscp.tv
 DOMAIN-SUFFIX,quiz.directory
+DOMAIN-SUFFIX,stel.com
 DOMAIN-SUFFIX,t.co
 DOMAIN-SUFFIX,t.me
 DOMAIN-SUFFIX,tdesktop.com

@@ -1,6 +1,6 @@
 # gemini（目标策略组：Gemini）
 # 自动生成：scripts/merge_upstream.py 合并上游 + mihomo/rules-extra/gemini.list，勿直接编辑
-# 上游：MetaCubeX geosite google-gemini (61)；blackmatrix7 Gemini (9)
+# 上游：MetaCubeX geosite google-gemini (62)；blackmatrix7 Gemini (9)
 
 DOMAIN,aicode.clients.google.com
 DOMAIN,aicode.clients6.google.com
@@ -44,6 +44,7 @@ DOMAIN,notebooklm.googleapis.com
 DOMAIN,proactivebackend-pa.clients.google.com
 DOMAIN,proactivebackend-pa.clients6.google.com
 DOMAIN,robinfrontend-pa.googleapis.com
+DOMAIN,stitch.googleapis.com
 DOMAIN,us-discoveryengine.googleapis.com
 DOMAIN,us-discoveryengine.mtls.googleapis.com
 DOMAIN,webchannel-alkalimakersuite-pa.clients.google.com
