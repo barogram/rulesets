@@ -1,6 +1,6 @@
 # gemini（目标策略组：Gemini）
 # 自动生成：scripts/merge_upstream.py 合并上游 + mihomo/rules-extra/gemini.list，勿直接编辑
-# 上游：MetaCubeX geosite google-gemini (62)；blackmatrix7 Gemini (9)
+# 上游：MetaCubeX geosite google-gemini (63)；blackmatrix7 Gemini (9)
 
 DOMAIN,aicode.clients.google.com
 DOMAIN,aicode.clients6.google.com
@@ -69,6 +69,7 @@ DOMAIN-SUFFIX,gemini.google.com
 DOMAIN-SUFFIX,gemini.gstatic.com
 DOMAIN-SUFFIX,gemma.ai
 DOMAIN-SUFFIX,generativeai.google
+DOMAIN-SUFFIX,google.ai
 DOMAIN-SUFFIX,jules.google
 DOMAIN-SUFFIX,jules.google.com
 DOMAIN-SUFFIX,labs.google
