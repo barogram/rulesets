@@ -5,6 +5,8 @@
 Mihomo 规则集由 GitHub Action 每天自动合并多个上游项目并去重，
 再叠加本地补充规则生成；Surge 规则集手动维护，提交后由 SublinkPro 自动校验发布。
 
+[按 Wi-Fi 直连或暂停 Surge](surge/modules/README.md) · 可选模块，网络名称在客户端填写。
+
 ## 目录结构
 
 ```

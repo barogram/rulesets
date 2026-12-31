@@ -1,0 +1,8 @@
+#!name=指定 Wi-Fi 直连
+#!desc=连接指定 Wi-Fi 时优先直连，Surge 继续运行。其他网络沿用主配置。
+#!arguments=wifi1:__SET_WIFI_1__,wifi2:__SET_WIFI_2__
+#!arguments-desc=填写可信 Wi-Fi 名称，区分大小写。未使用的项保留占位符。不要输入通配符或逗号。
+
+[Rule]
+SUBNET,SSID:{{{wifi1}}},DIRECT
+SUBNET,SSID:{{{wifi2}}},DIRECT

@@ -1,0 +1,8 @@
+#!name=指定 Wi-Fi 暂停 Surge
+#!desc=匹配时暂停流量处理。启用前须关闭包含所有网络及包含 APNs，否则 iOS 可能断网。
+#!arguments=wifi1:__SET_WIFI_1__,wifi2:__SET_WIFI_2__
+#!arguments-desc=填写可信 Wi-Fi 名称，区分大小写。未使用的项保留占位符。不要输入通配符或逗号。
+
+[SSID Setting]
+SSID:{{{wifi1}}} suspend=true
+SSID:{{{wifi2}}} suspend=true
